@@ -8,6 +8,54 @@ This is a personal portfolio project by Carmen Cecilia Leon. It is small on purp
 
 ![The entrance: an apartment building at dusk, with three keys to choose from](docs/entrance.png)
 
+## In five minutes
+
+**What it is.** A board where a team keeps its tasks as cards and moves them from "to do" to "done". Many teams use the same program and the same database, like tenants in one building, and no team can see into another one. An AI assistant can also work on the board, but only with the key you give it and under the same rules as a person.
+
+**What it is good for.**
+
+- A small company that follows its projects and wants an assistant to tidy up the list on Friday, without giving it the power to delete anything.
+- An agency with twenty clients in one system, where mixing up two clients must be impossible and not just unlikely.
+- A developer who has to build a product for many customers and wants to see one way to keep their data apart, with the tests that prove it.
+
+**Try the live page (one minute).**
+
+1. Open https://tenantboard.vercel.app and pick the **Admin** key. You now have a flat of your own with sample cards. Nobody else can see it, and it is cleared out after two hours.
+2. Drag a card into another room. The lamp of the room shows where it will land.
+3. Press **Activity** to see who did what.
+4. Press **Viewer** under "Your key". The buttons to change things disappear, and the server would refuse them too.
+
+**Run it and send a first request.** You need Node 24. No database and no configuration.
+
+```bash
+git clone https://github.com/kaikrmen/tenantboard.git
+cd tenantboard
+npm ci
+npm run demo
+```
+
+Open http://127.0.0.1:3000, enter as admin, press **API keys** and create one. Copy it and ask for your boards from a second terminal:
+
+```bash
+curl http://127.0.0.1:3000/api/boards -H "authorization: Bearer PASTE_YOUR_KEY"
+```
+
+You get the names of your two boards. The [API](#api) section continues from here, and [MCP](#mcp) shows how to connect an assistant.
+
+### En español
+
+**Qué es.** Un tablero donde un equipo guarda sus tareas como tarjetas y las mueve de "pendiente" a "listo". Muchos equipos usan el mismo programa y la misma base de datos, como vecinos de un edificio, y ninguno puede ver lo que hay en la casa de otro. Un asistente de IA también puede trabajar en el tablero, pero solo con la clave que tú le das y con las mismas reglas que una persona.
+
+**Para qué sirve.**
+
+- Una empresa pequeña que da seguimiento a sus proyectos y quiere que un asistente ordene la lista los viernes, sin darle permiso para borrar nada.
+- Una agencia con veinte clientes en un solo sistema, donde mezclar los datos de dos clientes tiene que ser imposible, no solo poco probable.
+- Alguien que va a programar un producto para muchos clientes y quiere ver una forma de separar sus datos, con las pruebas que lo demuestran.
+
+**Pruébalo en un minuto.** Abre https://tenantboard.vercel.app/?lang=es y elige la llave **Admin**. Ya tienes un departamento propio con tarjetas de ejemplo, que nadie más puede ver y que se vacía después de dos horas. Arrastra una tarjeta a otro cuarto: la lámpara te muestra dónde va a caer. Abre **Actividad** para ver quién hizo qué. Después cambia a **Visita** y verás que ya no puedes modificar nada.
+
+**Úsalo en tu computadora.** Necesitas Node 24. Ejecuta los cuatro comandos de arriba, abre http://127.0.0.1:3000, entra como admin, crea una clave en **Claves de API** y úsala en el comando `curl` para pedir tus tableros.
+
 ## The problem
 
 Products that serve many customers from one database have two recurring risks. A query that forgets the tenant filter shows one customer the data of another. And an AI assistant that gets its own back door ends up with different rules from the people it works for.
@@ -25,20 +73,13 @@ You pick a key to your own flat: viewer, editor or admin. Inside, the four colum
 
 ![The board: four rooms with their lamps on](docs/board.png)
 
+The page speaks English and Spanish. It starts in English and remembers your choice. Changing the language is a power cut: the building goes dark and the lights come back window by window. All sentences are in `src/web/words.ts`, and a missing translation does not compile.
+
 All drawings are SVG made for this project, in `src/web/art`. The neon sign is a set of strokes, not a font.
 
-## Try it
+## Working on it
 
-You need Node 24. No database and no configuration.
-
-```bash
-git clone https://github.com/kaikrmen/tenantboard.git
-cd tenantboard
-npm ci
-npm run demo
-```
-
-Open http://127.0.0.1:3000 and pick a role. This mode uses PGlite, a real PostgreSQL that runs inside the Node process. Its data is gone when you stop it.
+`npm run demo` uses PGlite, a real PostgreSQL that runs inside the Node process. Its data is gone when you stop it.
 
 To work on the code, run `npm run dev` (API) and `npm run dev:web` (UI with hot reload) in two terminals.
 
@@ -174,12 +215,12 @@ npm run typecheck
 npm audit
 ```
 
-60 tests in five files:
+63 tests in five files:
 
 - `tenant-isolation`: reads, writes and foreign keys across tenants, tried directly in SQL as the application role
 - `api`: sessions, CSRF, roles, validation, conflicts, paging, limits and the audit log
 - `mcp`: the official MCP client against a real HTTP server, scopes and key handling
-- `board-view`: keyboard moves, rollback, queued moves, failed loads and an axe accessibility check
+- `board-view`: keyboard moves, rollback, queued moves, failed loads, both languages and an axe accessibility check
 - `config`: refusing to start without secrets, and equal security headers on Vercel and in the app
 
 The same suite runs against a PostgreSQL server when `TEST_DATABASE_URL` is set to the restricted role. CI does both.

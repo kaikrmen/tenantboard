@@ -1,7 +1,6 @@
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
-import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { Config } from './config.js';
 import type { Database } from './db/database.js';
@@ -51,7 +50,11 @@ export async function buildApp({ config, db, webRoot, logger = false }: AppOptio
   const services = createServices(db);
   await app.register(apiRoutes(services, config), { prefix: '/api' });
   await app.register(mcpRoute(services));
-  if (webRoot) await app.register(fastifyStatic, { root: webRoot });
+  if (webRoot) {
+    // Loaded only here: on Vercel the CDN serves the files and the function never needs it.
+    const { default: fastifyStatic } = await import('@fastify/static');
+    await app.register(fastifyStatic, { root: webRoot });
+  }
 
   return app;
 }

@@ -1,5 +1,8 @@
-import '@fontsource-variable/archivo/wdth.css';
-import './styles.css';
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import '@fontsource/londrina-solid/latin-900.css';
+import './styles/base.css';
+import './styles/entrance.css';
+import './styles/board.css';
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

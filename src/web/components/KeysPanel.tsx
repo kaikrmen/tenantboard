@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import type { ApiKey, KeyScope } from '../../shared/contract.js';
 import { request } from '../api.js';
+import { Robot } from '../art/Faces.js';
 import { Notice } from './Notice.js';
 import { Panel } from './Panel.js';
 
@@ -40,6 +41,7 @@ export function KeysPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <Panel side title="API keys" onClose={onClose}>
+      <Robot canWrite={canWrite} />
       <p>
         A key lets an assistant use this workspace through the MCP endpoint at{' '}
         <code>{location.origin}/mcp</code>. It never sees other workspaces.

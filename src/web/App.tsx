@@ -7,7 +7,7 @@ import { Workspace } from './components/Workspace.js';
 export function App() {
   const session = useQuery({ queryKey: ['session'], queryFn: loadSession, staleTime: Infinity });
 
-  if (session.isPending) return <Notice busy>Opening tenantboard</Notice>;
+  if (session.isPending) return <Entrance busy />;
   if (session.isError) {
     return (
       <Notice onRetry={() => session.refetch()}>

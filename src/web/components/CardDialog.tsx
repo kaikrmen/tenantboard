@@ -54,7 +54,7 @@ export function CardDialog({ card, canWrite, canDelete, onClose }: CardDialogPro
     return (
       <Panel title={card.title} onClose={onClose}>
         <p>{card.description || 'No description.'}</p>
-        <p className="aside">Viewers can read cards but not change them.</p>
+        <p className="aside">Your key only opens the view. Switch to editor to change cards.</p>
       </Panel>
     );
   }

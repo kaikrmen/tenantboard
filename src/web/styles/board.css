@@ -1,0 +1,725 @@
+/* The board is the inside of the flat: a roof, a ceiling, four rooms and the street below. */
+
+.home {
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  min-block-size: 100dvh;
+}
+
+.roof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1.75rem;
+  padding: 0.75rem var(--gutter) 0.9rem;
+  position: relative;
+  isolation: isolate;
+  background: var(--sky-low);
+}
+
+.roof .roofs {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.sign-logo {
+  align-self: center;
+  inline-size: 12rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  background: var(--ink);
+}
+
+.roof .sign .tube {
+  stroke-width: 13;
+}
+
+.plate {
+  margin-inline-end: auto;
+}
+
+.plate h1 {
+  font-size: 2rem;
+}
+
+.plate p,
+.picker span,
+.key-ring legend {
+  font-size: 0.875rem;
+}
+
+.picker {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.key-ring > div {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.key-ring legend {
+  margin-block-end: 0.15rem;
+}
+
+.key-ring label span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 2.5rem;
+  padding-inline: 0.7rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.key-ring .key {
+  inline-size: 1.6rem;
+  block-size: 2.9rem;
+  margin-block: -0.35rem;
+  overflow: visible;
+  transform: rotate(0deg);
+  transition: transform 320ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.key-ring input {
+  position: absolute;
+  opacity: 0;
+}
+
+.key-ring label:hover span {
+  border-color: var(--ink);
+}
+
+.key-ring input:checked + span {
+  gap: 1.1rem;
+  padding-inline-start: 1.1rem;
+  border-color: var(--ink);
+  background: var(--paper);
+  font-weight: 650;
+}
+
+.key-ring input:checked + span .key {
+  transform: rotate(-90deg);
+}
+
+.key-ring input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.roof nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The flat, in section: brick shows wherever the saw went through a wall */
+
+.flat {
+  --wall: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  border-block: 4px solid var(--ink);
+  background: var(--brick);
+}
+
+.ceiling {
+  padding: 0.45rem var(--gutter);
+  border-block-end: 4px solid var(--ink);
+  background: #7c2f3c;
+  color: #fff;
+  font-size: 0.9375rem;
+}
+
+.flat > .notice,
+.flat > .problem {
+  margin: 1rem var(--gutter);
+  padding: 1rem;
+  background: var(--paper);
+}
+
+.rooms {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wall);
+  padding: 0 var(--wall) var(--wall);
+}
+
+.room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0 0.85rem;
+  border: 4px solid var(--ink);
+  border-block-start: 0;
+  background: var(--paint);
+}
+
+.room[data-status='backlog'] {
+  --paint: #3d5a94;
+  --paint-lit: #5675b4;
+  --floor: #24376a;
+}
+
+.room[data-status='doing'] {
+  --paint: #a8432a;
+  --paint-lit: #c45c3c;
+  --floor: #6f2419;
+}
+
+.room[data-status='review'] {
+  --paint: #6d4585;
+  --paint-lit: #8a5fa5;
+  --floor: #472a5e;
+}
+
+.room[data-status='done'] {
+  --paint: #22695a;
+  --paint-lit: #358673;
+  --floor: #124338;
+}
+
+/* Floorboards */
+.room::after {
+  content: '';
+  order: 9;
+  flex: none;
+  block-size: 1rem;
+  margin-inline: -0.85rem;
+  margin-block-start: -0.7rem;
+  border-block-start: 4px solid var(--ink);
+  background: var(--floor);
+}
+
+.lamp-cone {
+  position: absolute;
+  inset: 2.9rem 0 1rem;
+  background: var(--paint-lit);
+  clip-path: polygon(calc(92% - 4.7rem) 0, calc(92% - 0.7rem) 0, 100% 30%, 100% 100%, 6% 100%);
+}
+
+.lamp {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 8%;
+  inline-size: 5.4rem;
+  transform-origin: 50% 0;
+}
+
+.lamp-cone,
+.lamp-shade,
+.lamp-bulb {
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.room:is([data-lit='true'], [data-target]) :is(.lamp-cone, .lamp-shade, .lamp-bulb) {
+  opacity: 1;
+}
+
+.room h2 {
+  position: relative;
+  margin-block-start: 0.9rem;
+  color: #fff;
+  font-size: 2.6rem;
+}
+
+.room h2 span {
+  opacity: 0.75;
+}
+
+.room > :is(ul, form, .empty) {
+  position: relative;
+}
+
+.room ul {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.empty {
+  color: #fff;
+}
+
+.furniture {
+  position: relative;
+  flex: none;
+  inline-size: min(100%, 17rem);
+  margin-block: auto -0.1rem;
+  padding-block-start: 1rem;
+}
+
+/* Above the walls, so that a card can travel from one room to another */
+.card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.5rem;
+  align-items: start;
+  padding: 0.6rem 0.75rem 0.65rem;
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 rgb(30 22 51 / 0.4);
+}
+
+.card[data-movable] {
+  cursor: grab;
+  user-select: none;
+}
+
+.card[data-slot] {
+  background: rgb(30 22 51 / 0.35);
+  box-shadow: none;
+}
+
+.card[data-slot] > * {
+  visibility: hidden;
+}
+
+.card-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+button.card-title {
+  cursor: inherit;
+}
+
+button.card-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.card p {
+  grid-column: 1 / -1;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* Picked up: closer to the eye, so the shadow falls further away */
+.in-hand {
+  position: fixed;
+  z-index: 10;
+  inset: 0 auto auto 0;
+  rotate: 2.5deg;
+  scale: 1.04;
+  pointer-events: none;
+}
+
+.in-hand .card {
+  outline: 2px solid var(--ink);
+  box-shadow: 14px 16px 0 rgb(30 22 51 / 0.3);
+}
+
+.move {
+  min-block-size: 1.6rem;
+  margin: -0.1rem -0.25rem 0 0;
+  padding-inline: 0.5rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--fog);
+  font-size: 0.875rem;
+}
+
+.move:hover {
+  background: var(--lamp);
+}
+
+.menu {
+  padding: 0.3rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.menu button {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding-inline: 0.9rem;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  text-align: start;
+}
+
+.menu button:is(:hover, :focus-visible) {
+  background: var(--lamp);
+}
+
+/* Without anchor positioning the menu opens in the middle of the screen, which also works. */
+@supports (position-area: bottom) {
+  .menu {
+    inset: auto;
+    margin: 0.25rem 0;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+.add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem;
+}
+
+.add input:not([type='checkbox']) {
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.88);
+}
+
+.add .problem {
+  grid-column: 1 / -1;
+}
+
+.toast {
+  position: fixed;
+  z-index: 11;
+  inset-block-end: 1.25rem;
+  inset-inline: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-inline-size: 38rem;
+  margin-inline: auto;
+  padding: 0.8rem 1rem;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: var(--lamp);
+  box-shadow: 6px 6px 0 rgb(30 22 51 / 0.4);
+}
+
+/* Dialogs */
+
+.panel {
+  inline-size: min(34rem, calc(100vw - 1.5rem));
+  max-block-size: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 1.25rem;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.panel::backdrop {
+  background: rgb(30 22 51 / 0.6);
+}
+
+.panel.side {
+  inline-size: min(27rem, 100vw);
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0 0 0 auto;
+  border-width: 0 0 0 4px;
+  border-radius: 0;
+}
+
+.panel > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-block-end: 0.9rem;
+}
+
+.panel h2 {
+  font-size: 2.5rem;
+}
+
+.panel h3 {
+  margin-block-start: 1.75rem;
+  font-size: 1.6rem;
+}
+
+.panel > :is(.aside, .problem, form) {
+  margin-block-start: 1rem;
+}
+
+.aside {
+  color: var(--ink-soft);
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.stack label:not(.check) {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 650;
+}
+
+.stack label :is(input, textarea) {
+  font-weight: 400;
+}
+
+.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.check input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, monospace;
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+.intercom-name {
+  font: 900 20px var(--display);
+  fill: var(--ink);
+}
+
+.intercom {
+  inline-size: 100%;
+  margin-block-end: 0.5rem;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr;
+  gap: 0.8rem;
+  padding-block: 0.7rem;
+  border-block-end: 2px solid var(--fog);
+}
+
+.face {
+  inline-size: 3.25rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.log time,
+.keys small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.log + .button {
+  margin-block-start: 1rem;
+}
+
+.keys li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-block-end: 2px solid var(--fog);
+}
+
+.secret {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  margin-block-start: 1rem;
+  padding: 0.9rem;
+  background: #ffe9b0;
+}
+
+.robot {
+  inline-size: calc(100% + 2.5rem);
+  margin: 0 -1.25rem 1rem;
+  background: #ffa860;
+}
+
+.robot-arms {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    transform 320ms cubic-bezier(0.3, 1.7, 0.5, 1),
+    opacity 120ms;
+}
+
+.robot[data-writes='true'] .robot-arms {
+  opacity: 1;
+  transform: none;
+}
+
+.robot-eyes {
+  transition: transform 200ms;
+}
+
+.robot[data-writes='true'] .robot-eyes {
+  transform: translateX(6px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card .move {
+    position: absolute;
+    inset: 0.5rem 0.55rem auto auto;
+    margin: 0;
+  }
+
+  .card .move:not(:focus-visible) {
+    opacity: 0;
+  }
+
+  .card:is(:hover, :focus-within) .move {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .with-mouse {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Coming home: the lights go on from room to room. */
+  .room[data-lit='true'] :is(.lamp-cone, .lamp-shade, .lamp-bulb) {
+    animation: light 420ms steps(1) var(--wait, 0ms) backwards;
+  }
+
+  .room:nth-child(2) {
+    --wait: 130ms;
+  }
+
+  .room:nth-child(3) {
+    --wait: 260ms;
+  }
+
+  .room:nth-child(4) {
+    --wait: 390ms;
+  }
+
+  .room[data-target] .lamp {
+    animation: sway 700ms ease-in-out;
+  }
+
+  .in-hand {
+    animation: lift 160ms ease-out;
+  }
+
+  .toast {
+    animation: knock 360ms ease-out;
+  }
+}
+
+@keyframes light {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+}
+
+@keyframes sway {
+  30% {
+    transform: rotate(7deg);
+  }
+  65% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes lift {
+  from {
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+@keyframes knock {
+  30% {
+    transform: translateX(-9px);
+  }
+  60% {
+    transform: translateX(7px);
+  }
+}
+
+@media (max-width: 68rem) {
+  .rooms {
+    grid-template-columns: repeat(4, min(84vw, 19rem));
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--wall);
+  }
+
+  .room {
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 48rem) {
+  .key-ring > div {
+    gap: 0;
+  }
+
+  .key-ring label span {
+    padding-inline: 0.4rem 0.7rem;
+  }
+
+  .sign-logo {
+    inline-size: 8.5rem;
+  }
+
+  .plate {
+    flex: 1;
+    margin: 0;
+  }
+
+  .plate h1 {
+    font-size: 1.6rem;
+  }
+
+  .key-ring legend {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .picker {
+    inline-size: 100%;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .roof {
+    gap: 0.6rem 1.25rem;
+  }
+
+  .move {
+    min-block-size: 2.2rem;
+  }
+}

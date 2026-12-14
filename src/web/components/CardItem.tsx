@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Card } from '../../shared/contract.js';
 import type { Direction } from '../board-state.js';
 
@@ -6,13 +6,12 @@ interface CardItemProps {
   card: Card;
   canWrite: boolean;
   directions: Direction[];
-  dragging: boolean;
-  dropBefore: boolean;
+  /** True while a copy of this card is in the visitor's hand. */
+  isSlot: boolean;
   onOpen: () => void;
   onStep: (direction: Direction) => void;
   onKeyDown: (event: KeyboardEvent) => void;
-  onDragStart: () => void;
-  onDragEnd: () => void;
+  onPointerDown: (event: PointerEvent<HTMLElement>) => void;
 }
 
 const stepLabels: Record<Direction, string> = {
@@ -26,13 +25,11 @@ export function CardItem({
   card,
   canWrite,
   directions,
-  dragging,
-  dropBefore,
+  isSlot,
   onOpen,
   onStep,
   onKeyDown,
-  onDragStart,
-  onDragEnd,
+  onPointerDown,
 }: CardItemProps) {
   const menu = useRef<HTMLDivElement>(null);
 
@@ -40,15 +37,9 @@ export function CardItem({
     <li
       className="card"
       data-card={card.id}
-      data-dragging={dragging || undefined}
-      data-drop-before={dropBefore || undefined}
-      draggable={canWrite}
-      onDragStart={(event) => {
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', card.title);
-        onDragStart();
-      }}
-      onDragEnd={onDragEnd}
+      data-movable={canWrite || undefined}
+      data-slot={isSlot || undefined}
+      onPointerDown={canWrite ? onPointerDown : undefined}
     >
       <button
         type="button"
@@ -83,5 +74,15 @@ export function CardItem({
       )}
       {card.description && <p>{card.description}</p>}
     </li>
+  );
+}
+
+/** What the visitor holds while dragging: the same paper, without anything to press. */
+export function CardInHand({ card }: { card: Card }) {
+  return (
+    <div className="card">
+      <span className="card-title">{card.title}</span>
+      {card.description && <p>{card.description}</p>}
+    </div>
   );
 }

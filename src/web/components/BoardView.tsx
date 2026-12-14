@@ -1,18 +1,22 @@
-import { useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
-import type { Card, Status } from '../../shared/contract.js';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import type { Card } from '../../shared/contract.js';
+import { Furniture, Lamp } from '../art/Rooms.js';
 import {
   cardsIn,
   columns,
   directions,
   labelOf,
+  placeCard,
   stepFrom,
   type Direction,
   type Place,
 } from '../board-state.js';
 import { useBoard, useMoveCard } from '../use-board.js';
+import { useCardDrag } from '../use-card-drag.js';
+import { cardElement, refuse, useSlidingCards } from '../use-card-motion.js';
 import { AddCard } from './AddCard.js';
 import { CardDialog } from './CardDialog.js';
-import { CardItem } from './CardItem.js';
+import { CardInHand, CardItem } from './CardItem.js';
 import { Notice } from './Notice.js';
 
 interface BoardViewProps {
@@ -30,16 +34,18 @@ const arrows: Record<string, Direction> = {
 
 export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
   const board = useBoard(boardId);
+  const rooms = useRef<HTMLDivElement>(null);
+  const refocusId = useRef<string>(undefined);
   const [openCardId, setOpenCardId] = useState<string>();
-  const [dragged, setDragged] = useState<Card>();
-  const [dropAt, setDropAt] = useState<Place>();
   const [spoken, setSpoken] = useState('');
   const [problem, setProblem] = useState<string>();
-  const refocusId = useRef<string>(undefined);
 
   const move = useMoveCard(boardId, ({ card }, error) => {
     setProblem(`"${card.title}" went back to where it was. ${error.message}`);
+    requestAnimationFrame(() => refuse(cardElement(rooms.current, card.id)));
   });
+  const { drag, hand, start } = useCardDrag(rooms, moveTo);
+  useSlidingCards(rooms);
 
   // Changing column mounts the card in another list, which would drop keyboard focus.
   useLayoutEffect(() => {
@@ -48,7 +54,7 @@ export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
     refocusId.current = undefined;
   }, [board.data]);
 
-  if (board.isPending) return <Notice busy>Loading cards</Notice>;
+  if (board.isPending) return <Notice busy>Switching on the lights</Notice>;
   if (!board.data) {
     return (
       <Notice onRetry={() => board.refetch()}>
@@ -57,12 +63,15 @@ export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
     );
   }
   const { cards } = board.data;
+  const shown = drag?.place ? placeCard(cards, drag.card.id, drag.place) : cards;
   const openCard = cards.find((card) => card.id === openCardId);
 
   function moveTo(card: Card, place: Place) {
+    const target = cardsIn(cards, place.status);
+    if (target[place.index]?.id === card.id) return;
     setProblem(undefined);
     move.mutate({ card, ...place });
-    const size = cardsIn(cards, place.status).length + (card.status === place.status ? 0 : 1);
+    const size = target.length + (card.status === place.status ? 0 : 1);
     setSpoken(`${card.title}: ${labelOf(place.status)}, ${place.index + 1} of ${size}.`);
   }
 
@@ -83,89 +92,65 @@ export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
     step(card, direction);
   }
 
-  /** The drop place is the number of other cards whose middle is above the pointer. */
-  function onDragOver(event: DragEvent<HTMLElement>, status: Status) {
-    if (!dragged) return;
-    event.preventDefault();
-    const index = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-card]')]
-      .filter((item) => item.dataset.card !== dragged.id)
-      .map((item) => item.getBoundingClientRect())
-      .filter(({ top, height }) => top + height / 2 < event.clientY).length;
-    if (dropAt?.status !== status || dropAt.index !== index) setDropAt({ status, index });
-  }
-
-  function endDrag() {
-    setDragged(undefined);
-    setDropAt(undefined);
-  }
-
-  function onDrop(event: DragEvent) {
-    event.preventDefault();
-    if (dragged && dropAt) moveTo(dragged, dropAt);
-    endDrag();
-  }
-
   return (
     <>
-      {canWrite && (
-        <p className="hint" id="move-help">
-          Use the Move button on a card
-          <span className="with-mouse">
-            , drag it, or select it with Tab and press Alt with an arrow key
-          </span>
-          .
-        </p>
-      )}
-      <div className="board">
+      <div ref={rooms} className="rooms">
         {columns.map(({ status, label }) => {
-          const column = cardsIn(cards, status);
-          const others = column.filter((card) => card.id !== dragged?.id);
-          const marker = dropAt?.status === status ? dropAt.index : undefined;
+          const column = cardsIn(shown, status);
           return (
             <section
               key={status}
-              className="folder"
+              className="room"
               data-status={status}
+              data-lit={column.length > 0}
+              data-target={drag?.place?.status === status || undefined}
               aria-labelledby={`column-${status}`}
-              onDragOver={(event) => onDragOver(event, status)}
-              onDrop={onDrop}
             >
+              <div className="lamp-cone" aria-hidden="true" />
+              <Lamp />
               <h2 id={`column-${status}`}>
                 {label} <span>{column.length}</span>
               </h2>
-              <div className="pocket" data-drop-end={marker === others.length || undefined}>
-                {column.length === 0 && <p>No cards here.</p>}
-                <ul>
-                  {column.map((card) => (
-                    <CardItem
-                      key={card.id}
-                      card={card}
-                      canWrite={canWrite}
-                      directions={directions.filter((way) => stepFrom(cards, card, way))}
-                      dragging={card.id === dragged?.id}
-                      dropBefore={marker !== undefined && others[marker]?.id === card.id}
-                      onOpen={() => setOpenCardId(card.id)}
-                      onStep={(direction) => step(card, direction)}
-                      onKeyDown={(event) => onKeyDown(event, card)}
-                      onDragStart={() => setDragged(card)}
-                      onDragEnd={endDrag}
-                    />
-                  ))}
-                </ul>
-                {canWrite && <AddCard boardId={boardId} status={status} />}
-              </div>
+              {column.length === 0 && <p className="empty">Nobody in here yet.</p>}
+              <ul>
+                {column.map((card) => (
+                  <CardItem
+                    key={card.id}
+                    card={card}
+                    canWrite={canWrite}
+                    directions={directions.filter((way) => stepFrom(cards, card, way))}
+                    isSlot={card.id === drag?.card.id}
+                    onOpen={() => setOpenCardId(card.id)}
+                    onStep={(direction) => step(card, direction)}
+                    onKeyDown={(event) => onKeyDown(event, card)}
+                    onPointerDown={(event) => start(event, card)}
+                  />
+                ))}
+              </ul>
+              {canWrite && <AddCard boardId={boardId} status={status} />}
+              <Furniture status={status} />
             </section>
           );
         })}
       </div>
 
+      {drag && (
+        <div
+          ref={hand}
+          className="in-hand"
+          style={{ inlineSize: drag.width, translate: `${drag.x}px ${drag.y}px` }}
+          aria-hidden="true"
+        >
+          <CardInHand card={drag.card} />
+        </div>
+      )}
       <p className="visually-hidden" role="status">
         {spoken}
       </p>
       {problem && (
         <div className="toast" role="alert">
           <p>{problem}</p>
-          <button type="button" className="button quiet" onClick={() => setProblem(undefined)}>
+          <button type="button" className="button" onClick={() => setProblem(undefined)}>
             Dismiss
           </button>
         </div>

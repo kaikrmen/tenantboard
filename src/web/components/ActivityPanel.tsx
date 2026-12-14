@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { AuditEntry, Page } from '../../shared/contract.js';
 import { request } from '../api.js';
+import { Face, Intercom } from '../art/Faces.js';
 import { Notice } from './Notice.js';
 import { Panel } from './Panel.js';
 
@@ -28,6 +29,7 @@ export function ActivityPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <Panel side title="Activity" onClose={onClose}>
+      <Intercom last={entries[0]?.actor} />
       {log.isPending && <Notice busy>Loading activity</Notice>}
       {log.isError && (
         <Notice onRetry={() => log.refetch()}>
@@ -40,12 +42,15 @@ export function ActivityPanel({ onClose }: { onClose: () => void }) {
       <ol className="log">
         {entries.map(({ id, actor, action, detail, createdAt }) => (
           <li key={id}>
-            <p>
-              <strong>{actor}</strong> {verbs[action] ?? action}{' '}
-              <q>{detail.title ?? detail.name}</q>
-              {detail.from !== detail.to && ` from ${detail.from} to ${detail.to}`}
-            </p>
-            <time dateTime={createdAt}>{time.format(new Date(createdAt))}</time>
+            <Face actor={actor} />
+            <div>
+              <p>
+                <strong>{actor}</strong> {verbs[action] ?? action}{' '}
+                <q>{detail.title ?? detail.name}</q>
+                {detail.from !== detail.to && ` from ${detail.from} to ${detail.to}`}
+              </p>
+              <time dateTime={createdAt}>{time.format(new Date(createdAt))}</time>
+            </div>
           </li>
         ))}
       </ol>

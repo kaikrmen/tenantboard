@@ -1,0 +1,368 @@
+.entrance {
+  position: relative;
+  display: grid;
+  grid-template: 1fr auto / 1fr;
+  min-block-size: 100dvh;
+  overflow: clip;
+  background: linear-gradient(
+    var(--sky-high) 0 34%,
+    var(--sky) 34% 66%,
+    #3b7ba5 66% 84%,
+    #4f8fb0 84%
+  );
+}
+
+.skyline,
+.skyline svg {
+  position: absolute;
+}
+
+.skyline {
+  inset: 0 0 3rem;
+}
+
+.skyline .moon {
+  inset-block-start: 6%;
+  inset-inline-end: -1.5rem;
+  inline-size: 7.5rem;
+}
+
+.skyline .roofs {
+  inset: auto 0 0;
+  inline-size: 100%;
+  block-size: 46%;
+}
+
+.skyline .roofs.near {
+  block-size: 34%;
+}
+
+.building {
+  grid-area: 1 / 1;
+  z-index: 1;
+  justify-self: end;
+  align-self: end;
+  position: relative;
+  block-size: min(calc(100dvh - 3.5rem), 66vw);
+  margin-inline-end: clamp(0rem, 2.5vw, 3rem);
+  overflow: visible;
+}
+
+.invitation {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.1rem;
+  align-content: center;
+  inline-size: min(40vw, 37rem);
+  padding: 1.25rem 0 3.4rem var(--gutter);
+  color: #fff;
+}
+
+.entrance h1 {
+  font-size: clamp(3.5rem, min(8.2vw, 14.5vh), 9rem);
+  line-height: 0.86;
+}
+
+.invitation > p {
+  max-inline-size: 33rem;
+  font-size: 1.125rem;
+}
+
+/* The street, with its kerb */
+.entrance::after {
+  content: '';
+  grid-area: 1 / 1;
+  position: relative;
+  align-self: end;
+  block-size: 2.6rem;
+  border-block-start: 3px solid var(--ink);
+  background: linear-gradient(#8b84b5 0 0.5rem, #544b7d 0.5rem);
+}
+
+.entrance .made-by {
+  position: relative;
+}
+
+/* The key board behind a hotel desk: one niche and one hook for each key */
+
+.key-rack {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: linear-gradient(90deg, #8a4058 0 50%, #7c3850 50%);
+  box-shadow: 8px 8px 0 rgb(30 22 51 / 0.45);
+}
+
+.key-rack button {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.2rem;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #fff;
+  text-align: start;
+}
+
+/* The niche is cut into the wood, so its shadow falls inside, from the upper left. */
+.key-rack button::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: calc(var(--key) + 1.6rem);
+  border: 3px solid var(--ink);
+  border-radius: 999px 999px 4px 4px;
+  background: #572540;
+  box-shadow: inset 8px 10px 0 #3c1730;
+}
+
+.key-rack button::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.55rem;
+  inset-inline-start: calc(50% - 0.35rem);
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--lamp);
+}
+
+.key-rack {
+  --key: clamp(7.5rem, 18vh, 11.5rem);
+}
+
+.key-rack .key {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  block-size: var(--key);
+  margin-block: 0.9rem 1.2rem;
+  transform-origin: 50% 2%;
+  overflow: visible;
+}
+
+.key-rack strong {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.key-rack button > span {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.key-rack button:hover:enabled::before {
+  background: #74344f;
+}
+
+.key-rack button:disabled:not([data-used]) {
+  opacity: 0.55;
+}
+
+/* The neighbours */
+
+.rod {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.shadow {
+  opacity: 0.8;
+}
+
+.cloth {
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.neighbour:hover .cloth.left {
+  transform: translateX(4px);
+}
+
+.neighbour:hover .cloth.right {
+  transform: translateX(-4px);
+}
+
+.answer {
+  opacity: 0;
+  transition: opacity 120ms;
+  pointer-events: none;
+}
+
+.answer path {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.answer text {
+  font: 900 34px var(--display);
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.neighbour:hover .answer {
+  opacity: 1;
+}
+
+.scarf {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* Your flat */
+
+.dark {
+  opacity: 0.58;
+  transition: opacity 140ms;
+}
+
+.lamp-light {
+  opacity: 0;
+  transition: opacity 180ms;
+}
+
+.building[data-lit='true'] .dark {
+  opacity: 0;
+}
+
+.building[data-lit='true'] .lamp-light {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .key-rack button:is(:hover, :focus-visible):enabled .key {
+    animation: swing 900ms ease-in-out;
+  }
+
+  .key-rack button:hover:enabled .iris {
+    animation: look 900ms ease-in-out;
+  }
+
+  .sign > g:nth-child(7) .tube-on {
+    animation: flicker 1600ms steps(1) 500ms backwards;
+  }
+
+  .shadow {
+    animation: lamplight 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes swing {
+  20% {
+    transform: rotate(9deg);
+  }
+  45% {
+    transform: rotate(-7deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes look {
+  30% {
+    transform: translateX(9px);
+  }
+  65% {
+    transform: translateX(-9px);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  22%,
+  48% {
+    opacity: 0;
+  }
+  14%,
+  30%,
+  56% {
+    opacity: 1;
+  }
+}
+
+/* A lamp flame is never quite still, so neither are the shadows. */
+@keyframes lamplight {
+  to {
+    transform: translateX(3px);
+  }
+}
+
+@media (max-width: 60rem) {
+  .building {
+    justify-self: center;
+    grid-row: 1;
+    block-size: auto;
+    inline-size: min(100%, 38rem);
+    margin: 1rem 0 0;
+  }
+
+  .entrance {
+    grid-template: auto auto auto / 1fr;
+    background: linear-gradient(var(--sky-high) 0 16rem, var(--sky) 16rem 30rem, #2b5c8c 30rem);
+  }
+
+  .invitation {
+    grid-row: 2;
+    inline-size: 100%;
+    max-inline-size: 42rem;
+    margin-inline: auto;
+    padding: 1.25rem var(--gutter) 2.5rem;
+  }
+
+  .entrance h1 {
+    font-size: clamp(3.4rem, 17vw, 6.5rem);
+  }
+
+  .skyline {
+    block-size: min(30rem, 100vw);
+    inset: 0 0 auto;
+  }
+
+  .skyline .moon {
+    inset-block-start: 4%;
+    inline-size: 5rem;
+  }
+
+  .entrance::after {
+    grid-row: 1;
+  }
+
+  .invitation > p {
+    order: 1;
+  }
+
+  .key-rack {
+    --key: 8rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .key-rack {
+    gap: 0.6rem;
+  }
+
+  .key-rack strong {
+    font-size: 1.6rem;
+  }
+
+  .key-rack button > span {
+    font-size: 0.875rem;
+  }
+}

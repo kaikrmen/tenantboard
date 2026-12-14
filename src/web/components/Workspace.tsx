@@ -2,8 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import type { BoardSummary, Role, SessionInfo } from '../../shared/contract.js';
 import { request } from '../api.js';
+import { Key } from '../art/Keys.js';
+import { SignLogo } from '../art/Sign.js';
+import { Roofs } from '../art/Skyline.js';
 import { ActivityPanel } from './ActivityPanel.js';
 import { BoardView } from './BoardView.js';
+import { Footer } from './Footer.js';
 import { KeysPanel } from './KeysPanel.js';
 import { Notice } from './Notice.js';
 
@@ -35,12 +39,16 @@ export function Workspace({ session }: { session: SessionInfo }) {
   });
 
   const can = new Set(session.permissions);
+  const canWrite = can.has('card:write');
   const boardId = selectedId ?? boards.data?.[0]?.id;
   const failure = switchRole.error ?? leave.error;
+  const role = switchRole.isPending ? switchRole.variables : session.user.role;
 
   return (
-    <>
-      <header className="bar">
+    <div className="home">
+      <header className="roof">
+        <Roofs />
+        <SignLogo />
         <div className="plate">
           <h1>{session.tenant.name}</h1>
           <Countdown expiresAt={session.tenant.expiresAt} />
@@ -59,18 +67,21 @@ export function Workspace({ session }: { session: SessionInfo }) {
           </label>
         )}
 
-        <fieldset className="roles" disabled={switchRole.isPending}>
-          <legend>Your role</legend>
+        <fieldset className="key-ring" disabled={switchRole.isPending}>
+          <legend>Your key</legend>
           <div>
-            {roleLabels.map(([role, label]) => (
-              <label key={role}>
+            {roleLabels.map(([name, label]) => (
+              <label key={name}>
                 <input
                   type="radio"
                   name="role"
-                  checked={session.user.role === role}
-                  onChange={() => switchRole.mutate(role)}
+                  checked={role === name}
+                  onChange={() => switchRole.mutate(name)}
                 />
-                <span>{label}</span>
+                <span>
+                  <Key role={name} />
+                  {label}
+                </span>
               </label>
             ))}
           </div>
@@ -98,13 +109,26 @@ export function Workspace({ session }: { session: SessionInfo }) {
         </nav>
       </header>
 
-      <main className="desk">
+      <main className="flat">
+        <p className="ceiling" id="move-help">
+          {canWrite ? (
+            <>
+              Use the Move button on a card
+              <span className="with-mouse">
+                , drag it, or select it with Tab and press Alt with an arrow key
+              </span>
+              .
+            </>
+          ) : (
+            'This key lets you look. Take the editor key to move things.'
+          )}
+        </p>
         {failure && (
           <p className="problem" role="alert">
             {failure.message}
           </p>
         )}
-        {boards.isPending && <Notice busy>Loading boards</Notice>}
+        {boards.isPending && <Notice busy>Opening the door</Notice>}
         {boards.isError && (
           <Notice onRetry={() => boards.refetch()}>
             The boards could not be loaded. {boards.error.message}
@@ -115,15 +139,16 @@ export function Workspace({ session }: { session: SessionInfo }) {
           <BoardView
             key={boardId}
             boardId={boardId}
-            canWrite={can.has('card:write')}
+            canWrite={canWrite}
             canDelete={can.has('card:delete')}
           />
         )}
       </main>
+      <Footer />
 
       {panel === 'activity' && <ActivityPanel onClose={() => setPanel(undefined)} />}
       {panel === 'keys' && <KeysPanel onClose={() => setPanel(undefined)} />}
-    </>
+    </div>
   );
 }
 
@@ -136,11 +161,7 @@ function Countdown({ expiresAt }: { expiresAt: string | null }) {
 
   if (!expiresAt) return null;
   const total = Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 60_000));
-  const hours = Math.floor(total / 60);
-  return (
-    <p>
-      Demo workspace, deleted in {hours > 0 && `${hours} h `}
-      {total % 60} min
-    </p>
-  );
+  const [hours, minutes] = [Math.floor(total / 60), total % 60];
+  const left = [hours > 0 && `${hours} h`, (minutes > 0 || hours === 0) && `${minutes} min`];
+  return <p>Yours for {left.filter(Boolean).join(' ')}, then cleared out</p>;
 }

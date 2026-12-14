@@ -77,6 +77,8 @@ const titlesIn = (column: string) =>
 beforeEach(() => {
   api = new FakeApi();
   vi.stubGlobal('fetch', api.fetch);
+  // jsdom has no animations, so the board runs as it does for people who prefer less movement.
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
 afterEach(() => {
   cleanup();

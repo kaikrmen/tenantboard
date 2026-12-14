@@ -1,3 +1,4 @@
 dist
 package-lock.json
 *.md
+.github/FUNDING.yml

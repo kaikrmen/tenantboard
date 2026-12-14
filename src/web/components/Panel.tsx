@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useWords } from '../language.js';
 
 interface PanelProps {
   title: string;
@@ -11,6 +12,7 @@ interface PanelProps {
 export function Panel({ title, onClose, side = false, children }: PanelProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const words = useWords();
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -26,7 +28,7 @@ export function Panel({ title, onClose, side = false, children }: PanelProps) {
       <header>
         <h2 id={titleId}>{title}</h2>
         <button type="button" className="button quiet" onClick={() => dialog.current?.close()}>
-          Close
+          {words.close}
         </button>
       </header>
       {children}

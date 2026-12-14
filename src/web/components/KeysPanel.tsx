@@ -3,11 +3,13 @@ import { useState, type FormEvent } from 'react';
 import type { ApiKey, KeyScope } from '../../shared/contract.js';
 import { request } from '../api.js';
 import { Robot } from '../art/Faces.js';
+import { explain, useWords } from '../language.js';
 import { Notice } from './Notice.js';
 import { Panel } from './Panel.js';
 
 export function KeysPanel({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
+  const words = useWords();
   const [name, setName] = useState('');
   const [canWrite, setCanWrite] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -40,21 +42,20 @@ export function KeysPanel({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Panel side title="API keys" onClose={onClose}>
+    <Panel side title={words.apiKeys} onClose={onClose}>
       <Robot canWrite={canWrite} />
       <p>
-        A key lets an assistant use this workspace through the MCP endpoint at{' '}
-        <code>{location.origin}/mcp</code>. It never sees other workspaces.
+        {words.keyIntro} <code>{location.origin}/mcp</code>. {words.keyLimit}
       </p>
 
       <form className="stack" onSubmit={submit}>
         <label>
-          Name
+          {words.name}
           <input
             required
             maxLength={60}
             value={name}
-            placeholder="Planning assistant"
+            placeholder={words.nameExample}
             onChange={(event) => setName(event.target.value)}
           />
         </label>
@@ -64,21 +65,21 @@ export function KeysPanel({ onClose }: { onClose: () => void }) {
             checked={canWrite}
             onChange={(event) => setCanWrite(event.target.checked)}
           />
-          Allow adding, editing and moving cards
+          {words.allowWriting}
         </label>
         <button type="submit" className="button primary" disabled={create.isPending}>
-          Create key
+          {words.createKey}
         </button>
       </form>
 
       {failure && (
         <p className="problem" role="alert">
-          {failure.message}
+          {explain(words, failure)}
         </p>
       )}
       {create.data && (
         <div className="secret" role="status">
-          <p>Copy this key now. Only a hash is stored, so it cannot be shown again.</p>
+          <p>{words.copyNow}</p>
           <code>{create.data.token}</code>
           <button
             type="button"
@@ -87,23 +88,23 @@ export function KeysPanel({ onClose }: { onClose: () => void }) {
               navigator.clipboard.writeText(create.data.token).then(() => setCopied(true))
             }
           >
-            {copied ? 'Copied' : 'Copy key'}
+            {copied ? words.copied : words.copyKey}
           </button>
         </div>
       )}
 
-      <h3>Active keys</h3>
-      {keys.isPending && <Notice busy>Loading keys</Notice>}
-      {keys.isError && (
-        <Notice onRetry={() => keys.refetch()}>The keys could not be loaded.</Notice>
-      )}
-      {keys.data?.length === 0 && <Notice>No keys yet.</Notice>}
+      <h3>{words.activeKeys}</h3>
+      {keys.isPending && <Notice busy>{words.loadingKeys}</Notice>}
+      {keys.isError && <Notice onRetry={() => keys.refetch()}>{words.keysFailed}</Notice>}
+      {keys.data?.length === 0 && <Notice>{words.noKeys}</Notice>}
       <ul className="keys">
         {keys.data?.map((key) => (
           <li key={key.id}>
             <span>
               <strong>{key.name}</strong>
-              <small>{key.scopes.includes('card:write') ? 'Read and write' : 'Read only'}</small>
+              <small>
+                {key.scopes.includes('card:write') ? words.readAndWrite : words.readOnly}
+              </small>
             </span>
             <button
               type="button"
@@ -111,7 +112,8 @@ export function KeysPanel({ onClose }: { onClose: () => void }) {
               disabled={revoke.isPending}
               onClick={() => revoke.mutate(key.id)}
             >
-              Revoke<span className="visually-hidden"> {key.name}</span>
+              {words.revoke}
+              <span className="visually-hidden"> {key.name}</span>
             </button>
           </li>
         ))}

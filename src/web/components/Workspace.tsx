@@ -5,20 +5,19 @@ import { request } from '../api.js';
 import { Key } from '../art/Keys.js';
 import { SignLogo } from '../art/Sign.js';
 import { Roofs } from '../art/Skyline.js';
+import { explain, useWords } from '../language.js';
 import { ActivityPanel } from './ActivityPanel.js';
 import { BoardView } from './BoardView.js';
 import { Footer } from './Footer.js';
 import { KeysPanel } from './KeysPanel.js';
+import { LanguageSwitch } from './LanguageSwitch.js';
 import { Notice } from './Notice.js';
 
-const roleLabels: [Role, string][] = [
-  ['viewer', 'Viewer'],
-  ['editor', 'Editor'],
-  ['admin', 'Admin'],
-];
+const roles: Role[] = ['viewer', 'editor', 'admin'];
 
 export function Workspace({ session }: { session: SessionInfo }) {
   const queryClient = useQueryClient();
+  const words = useWords();
   const [selectedId, setSelectedId] = useState<string>();
   const [panel, setPanel] = useState<'activity' | 'keys'>();
   const boards = useQuery({
@@ -56,7 +55,7 @@ export function Workspace({ session }: { session: SessionInfo }) {
 
         {boardId && (
           <label className="picker">
-            <span>Board</span>
+            <span>{words.board}</span>
             <select value={boardId} onChange={(event) => setSelectedId(event.target.value)}>
               {boards.data?.map(({ id, name }) => (
                 <option key={id} value={id}>
@@ -68,9 +67,9 @@ export function Workspace({ session }: { session: SessionInfo }) {
         )}
 
         <fieldset className="key-ring" disabled={switchRole.isPending}>
-          <legend>Your key</legend>
+          <legend>{words.yourKey}</legend>
           <div>
-            {roleLabels.map(([name, label]) => (
+            {roles.map((name) => (
               <label key={name}>
                 <input
                   type="radio"
@@ -80,22 +79,22 @@ export function Workspace({ session }: { session: SessionInfo }) {
                 />
                 <span>
                   <Key role={name} />
-                  {label}
+                  {words.roles[name]}
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
 
-        <nav aria-label="Workspace">
+        <nav aria-label={words.workspace}>
           {can.has('audit:read') && (
             <button type="button" className="button" onClick={() => setPanel('activity')}>
-              Activity
+              {words.activity}
             </button>
           )}
           {can.has('key:manage') && (
             <button type="button" className="button" onClick={() => setPanel('keys')}>
-              API keys
+              {words.apiKeys}
             </button>
           )}
           <button
@@ -104,37 +103,32 @@ export function Workspace({ session }: { session: SessionInfo }) {
             disabled={leave.isPending}
             onClick={() => leave.mutate()}
           >
-            Leave
+            {words.leave}
           </button>
         </nav>
       </header>
 
       <main className="flat">
-        <p className="ceiling" id="move-help">
-          {canWrite ? (
-            <>
-              Use the Move button on a card
-              <span className="with-mouse">
-                , drag it, or select it with Tab and press Alt with an arrow key
-              </span>
-              .
-            </>
-          ) : (
-            'This key lets you look. Take the editor key to move things.'
-          )}
-        </p>
+        <div className="ceiling">
+          <p id="move-help">
+            {canWrite ? words.canMove : words.canOnlyLook}
+            {canWrite && <span className="with-mouse">{words.canMoveWithMouse}</span>}
+            {canWrite && '.'}
+          </p>
+          <LanguageSwitch />
+        </div>
         {failure && (
           <p className="problem" role="alert">
-            {failure.message}
+            {explain(words, failure)}
           </p>
         )}
-        {boards.isPending && <Notice busy>Opening the door</Notice>}
+        {boards.isPending && <Notice busy>{words.openingDoor}</Notice>}
         {boards.isError && (
           <Notice onRetry={() => boards.refetch()}>
-            The boards could not be loaded. {boards.error.message}
+            {words.boardsFailed} {explain(words, boards.error)}
           </Notice>
         )}
-        {boards.data?.length === 0 && <Notice>This workspace has no boards.</Notice>}
+        {boards.data?.length === 0 && <Notice>{words.noBoards}</Notice>}
         {boardId && (
           <BoardView
             key={boardId}
@@ -153,6 +147,7 @@ export function Workspace({ session }: { session: SessionInfo }) {
 }
 
 function Countdown({ expiresAt }: { expiresAt: string | null }) {
+  const words = useWords();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
@@ -163,5 +158,5 @@ function Countdown({ expiresAt }: { expiresAt: string | null }) {
   const total = Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 60_000));
   const [hours, minutes] = [Math.floor(total / 60), total % 60];
   const left = [hours > 0 && `${hours} h`, (minutes > 0 || hours === 0) && `${minutes} min`];
-  return <p>Yours for {left.filter(Boolean).join(' ')}, then cleared out</p>;
+  return <p>{words.yoursFor(left.filter(Boolean).join(' '))}</p>;
 }

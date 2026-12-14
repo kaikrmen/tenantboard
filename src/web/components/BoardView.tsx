@@ -5,12 +5,12 @@ import {
   cardsIn,
   columns,
   directions,
-  labelOf,
   placeCard,
   stepFrom,
   type Direction,
   type Place,
 } from '../board-state.js';
+import { explain, useWords } from '../language.js';
 import { useBoard, useMoveCard } from '../use-board.js';
 import { useCardDrag } from '../use-card-drag.js';
 import { cardElement, refuse, useSlidingCards } from '../use-card-motion.js';
@@ -34,14 +34,15 @@ const arrows: Record<string, Direction> = {
 
 export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
   const board = useBoard(boardId);
+  const words = useWords();
   const rooms = useRef<HTMLDivElement>(null);
   const refocusId = useRef<string>(undefined);
   const [openCardId, setOpenCardId] = useState<string>();
   const [spoken, setSpoken] = useState('');
-  const [problem, setProblem] = useState<string>();
+  const [problem, setProblem] = useState<{ card: Card; error: Error }>();
 
   const move = useMoveCard(boardId, ({ card }, error) => {
-    setProblem(`"${card.title}" went back to where it was. ${error.message}`);
+    setProblem({ card, error });
     requestAnimationFrame(() => refuse(cardElement(rooms.current, card.id)));
   });
   const { drag, hand, start } = useCardDrag(rooms, moveTo);
@@ -54,11 +55,11 @@ export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
     refocusId.current = undefined;
   }, [board.data]);
 
-  if (board.isPending) return <Notice busy>Switching on the lights</Notice>;
+  if (board.isPending) return <Notice busy>{words.switchingLights}</Notice>;
   if (!board.data) {
     return (
       <Notice onRetry={() => board.refetch()}>
-        The board could not be loaded. {board.error.message}
+        {words.boardFailed} {explain(words, board.error)}
       </Notice>
     );
   }
@@ -72,13 +73,13 @@ export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
     setProblem(undefined);
     move.mutate({ card, ...place });
     const size = target.length + (card.status === place.status ? 0 : 1);
-    setSpoken(`${card.title}: ${labelOf(place.status)}, ${place.index + 1} of ${size}.`);
+    setSpoken(words.moved(card.title, words.columns[place.status], place.index + 1, size));
   }
 
   function step(card: Card, direction: Direction) {
     const place = stepFrom(cards, card, direction);
     if (!place) {
-      setSpoken(`${card.title} cannot move further ${direction}.`);
+      setSpoken(words.cannotMove(card.title, direction));
       return;
     }
     refocusId.current = card.id;
@@ -95,7 +96,7 @@ export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
   return (
     <>
       <div ref={rooms} className="rooms">
-        {columns.map(({ status, label }) => {
+        {columns.map((status) => {
           const column = cardsIn(shown, status);
           return (
             <section
@@ -109,9 +110,9 @@ export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
               <div className="lamp-cone" aria-hidden="true" />
               <Lamp />
               <h2 id={`column-${status}`}>
-                {label} <span>{column.length}</span>
+                {words.columns[status]} <span>{column.length}</span>
               </h2>
-              {column.length === 0 && <p className="empty">Nobody in here yet.</p>}
+              {column.length === 0 && <p className="empty">{words.nobodyHere}</p>}
               <ul>
                 {column.map((card) => (
                   <CardItem
@@ -149,9 +150,11 @@ export function BoardView({ boardId, canWrite, canDelete }: BoardViewProps) {
       </p>
       {problem && (
         <div className="toast" role="alert">
-          <p>{problem}</p>
+          <p>
+            {words.wentBack(problem.card.title)} {explain(words, problem.error)}
+          </p>
           <button type="button" className="button" onClick={() => setProblem(undefined)}>
-            Dismiss
+            {words.dismiss}
           </button>
         </div>
       )}

@@ -1,14 +1,6 @@
 import type { Card, Status } from '../shared/contract.js';
 
-export const columns: { status: Status; label: string }[] = [
-  { status: 'backlog', label: 'Backlog' },
-  { status: 'doing', label: 'Doing' },
-  { status: 'review', label: 'Review' },
-  { status: 'done', label: 'Done' },
-];
-
-export const labelOf = (status: Status) =>
-  columns.find((column) => column.status === status)!.label;
+export const columns: Status[] = ['backlog', 'doing', 'review', 'done'];
 
 export interface Place {
   status: Status;
@@ -43,11 +35,11 @@ export function stepFrom(cards: Card[], card: Card, direction: Direction): Place
   if (direction === 'down') {
     return index < siblings.length - 1 ? { status: card.status, index: index + 1 } : null;
   }
-  const from = columns.findIndex(({ status }) => status === card.status);
+  const from = columns.indexOf(card.status);
   const target = columns[from + (direction === 'left' ? -1 : 1)];
   if (!target) return null;
   return {
-    status: target.status,
-    index: Math.min(index, cardsIn(cards, target.status).length),
+    status: target,
+    index: Math.min(index, cardsIn(cards, target).length),
   };
 }

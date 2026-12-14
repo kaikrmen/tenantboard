@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Card } from '../../shared/contract.js';
 import type { Direction } from '../board-state.js';
+import { useWords } from '../language.js';
 
 interface CardItemProps {
   card: Card;
@@ -14,13 +15,6 @@ interface CardItemProps {
   onPointerDown: (event: PointerEvent<HTMLElement>) => void;
 }
 
-const stepLabels: Record<Direction, string> = {
-  up: 'Up',
-  down: 'Down',
-  left: 'Left one column',
-  right: 'Right one column',
-};
-
 export function CardItem({
   card,
   canWrite,
@@ -32,6 +26,7 @@ export function CardItem({
   onPointerDown,
 }: CardItemProps) {
   const menu = useRef<HTMLDivElement>(null);
+  const words = useWords();
 
   return (
     <li
@@ -54,7 +49,8 @@ export function CardItem({
       {canWrite && (
         <>
           <button type="button" className="move" popoverTarget={`move-${card.id}`}>
-            Move<span className="visually-hidden"> {card.title}</span>
+            {words.move}
+            <span className="visually-hidden"> {card.title}</span>
           </button>
           <div ref={menu} id={`move-${card.id}`} className="menu" popover="auto">
             {directions.map((direction) => (
@@ -66,7 +62,7 @@ export function CardItem({
                   onStep(direction);
                 }}
               >
-                {stepLabels[direction]}
+                {words.steps[direction]}
               </button>
             ))}
           </div>

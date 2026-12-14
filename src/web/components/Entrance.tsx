@@ -5,18 +5,12 @@ import { request } from '../api.js';
 import { Building } from '../art/Building.js';
 import { Key } from '../art/Keys.js';
 import { Skyline } from '../art/Skyline.js';
+import { explain, useWords } from '../language.js';
 import { play } from '../motion.js';
 import { Footer } from './Footer.js';
+import { LanguageSwitch } from './LanguageSwitch.js';
 
-const keys: { role: Role; title: string; can: string }[] = [
-  { role: 'viewer', title: 'Viewer', can: 'Look at the boards. The server refuses every change.' },
-  { role: 'editor', title: 'Editor', can: 'Add, edit and move cards.' },
-  {
-    role: 'admin',
-    title: 'Admin',
-    can: 'All of that, plus delete cards, read the log and let an AI assistant in.',
-  },
-];
+const roles: Role[] = ['viewer', 'editor', 'admin'];
 
 /** Carries the chosen key from its hook to the lock of the empty flat. */
 async function flyToLock(key: Element): Promise<void> {
@@ -60,6 +54,7 @@ async function stepInside(scene: HTMLElement | null): Promise<void> {
 
 export function Entrance({ busy = false }: { busy?: boolean }) {
   const queryClient = useQueryClient();
+  const words = useWords();
   const scene = useRef<HTMLElement>(null);
   const [lit, setLit] = useState(false);
 
@@ -78,21 +73,18 @@ export function Entrance({ busy = false }: { busy?: boolean }) {
   return (
     <main ref={scene} className="entrance">
       <Skyline />
-      <Building lit={lit} />
+      <Building lit={lit} words={words} />
 
       <div className="invitation">
+        <LanguageSwitch />
         <h1>
           <span className="visually-hidden">tenantboard. </span>
-          Pick a key to your own flat
+          {words.pickAKey}
         </h1>
-        <p>
-          tenantboard is a project board for people and AI assistants. Everyone who visits lives in
-          the same database, like tenants in one building, and nobody can see through the walls.
-          Your flat comes with sample cards and is cleared out after two hours.
-        </p>
+        <p>{words.intro}</p>
 
-        <ul className="key-rack" aria-label="Keys" aria-busy={busy}>
-          {keys.map(({ role, title, can }) => (
+        <ul className="key-rack" aria-label={words.keys} aria-busy={busy}>
+          {roles.map((role) => (
             <li key={role}>
               <button
                 type="button"
@@ -103,15 +95,15 @@ export function Entrance({ busy = false }: { busy?: boolean }) {
                 }
               >
                 <Key role={role} />
-                <strong>{title}</strong>
-                <span>{can}</span>
+                <strong>{words.roles[role]}</strong>
+                <span>{words.roleCan[role]}</span>
               </button>
             </li>
           ))}
         </ul>
         {enter.isError && (
           <p className="problem" role="alert">
-            The key did not turn. {enter.error.message}
+            {words.keyStuck} {explain(words, enter.error)}
           </p>
         )}
       </div>

@@ -125,12 +125,12 @@ export function Robot({ canWrite }: { canWrite: boolean }) {
 }
 
 /** The intercom by the front door. The button of whoever did something last is lit. */
-export function Intercom({ last }: { last: string | undefined }) {
+export function Intercom({ last, assistants }: { last: string | undefined; assistants: string }) {
   const buttons = [
     { actor: 'Ada', label: 'Ada', y: 26 },
     { actor: 'Emil', label: 'Emil', y: 62 },
     { actor: 'Vera', label: 'Vera', y: 98 },
-    { actor: 'API key', label: 'Assistants', y: 134 },
+    { actor: 'API key', label: assistants, y: 134 },
   ];
   return (
     <svg className="intercom" viewBox="0 0 390 176" aria-hidden="true">

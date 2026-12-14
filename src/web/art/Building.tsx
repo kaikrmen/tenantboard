@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Words } from '../words.js';
 import {
   Bather,
   Curtain,
@@ -353,21 +354,24 @@ function Pavement() {
 interface BuildingProps {
   /** The lamp in your flat. */
   lit: boolean;
+  words: Pick<Words, 'building' | 'zeroRows'>;
 }
 
-export function Building({ lit }: BuildingProps) {
+export function Building({ lit, words }: BuildingProps) {
   return (
     <svg
       className="building"
       viewBox="20 92 970 1050"
       data-lit={lit}
       role="img"
-      aria-label="An apartment building at dusk, cut open like a doll's house. One flat is empty and dark. In the others the curtains are closed and only shadows show: an octopus, a tuba player, a giraffe that does not quite fit."
+      aria-label={words.building}
     >
       <Roof />
       <YourFlat />
       <Lobby />
       <Curtain
+        turn={1}
+        answer={words.zeroRows}
         x={columns[0]!}
         y={floors.top}
         width={roomWidth}
@@ -378,6 +382,8 @@ export function Building({ lit }: BuildingProps) {
         <Octopus />
       </Curtain>
       <Curtain
+        turn={2}
+        answer={words.zeroRows}
         x={columns[1]!}
         y={floors.top}
         width={roomWidth}
@@ -388,6 +394,8 @@ export function Building({ lit }: BuildingProps) {
         <TubaPlayer />
       </Curtain>
       <Curtain
+        turn={3}
+        answer={words.zeroRows}
         x={columns[2]!}
         y={floors.top}
         width={roomWidth}
@@ -400,6 +408,8 @@ export function Building({ lit }: BuildingProps) {
         </g>
       </Curtain>
       <Curtain
+        turn={4}
+        answer={words.zeroRows}
         x={590}
         y={floors.yours}
         width={roomWidth}
@@ -410,6 +420,8 @@ export function Building({ lit }: BuildingProps) {
         <Giraffe />
       </Curtain>
       <Curtain
+        turn={5}
+        answer={words.zeroRows}
         x={columns[0]!}
         y={floors.low}
         width={roomWidth}
@@ -420,6 +432,8 @@ export function Building({ lit }: BuildingProps) {
         <Dancers />
       </Curtain>
       <Curtain
+        turn={6}
+        answer={words.zeroRows}
         x={columns[1]!}
         y={floors.low}
         width={roomWidth}
@@ -430,6 +444,8 @@ export function Building({ lit }: BuildingProps) {
         <Bather />
       </Curtain>
       <Curtain
+        turn={7}
+        answer={words.zeroRows}
         x={columns[2]!}
         y={floors.low}
         width={roomWidth}

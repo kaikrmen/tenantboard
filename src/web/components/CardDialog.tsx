@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import type { Card } from '../../shared/contract.js';
 import { ApiError, request } from '../api.js';
+import { explain, useWords } from '../language.js';
 import { boardKey } from '../use-board.js';
 import { Panel } from './Panel.js';
 
@@ -14,6 +15,7 @@ interface CardDialogProps {
 
 export function CardDialog({ card, canWrite, canDelete, onClose }: CardDialogProps) {
   const queryClient = useQueryClient();
+  const words = useWords();
   const [title, setTitle] = useState(card.title);
   const [description, setDescription] = useState(card.description);
   // The version the person started from, not the one a background refresh may bring in.
@@ -53,28 +55,27 @@ export function CardDialog({ card, canWrite, canDelete, onClose }: CardDialogPro
   if (!canWrite) {
     return (
       <Panel title={card.title} onClose={onClose}>
-        <p>{card.description || 'No description.'}</p>
-        <p className="aside">Your key only opens the view. Switch to editor to change cards.</p>
+        <p>{card.description || words.noDescription}</p>
+        <p className="aside">{words.viewOnly}</p>
       </Panel>
     );
   }
 
   return (
-    <Panel title="Edit card" onClose={onClose}>
+    <Panel title={words.editCard} onClose={onClose}>
       <form className="stack" onSubmit={submit}>
         {newer && (
           <p className="problem" role="alert">
-            Someone changed this card while you were editing. Its title is now <q>{newer.title}</q>.
-            Your text is still below. Save to replace their version, or close to leave it as it is.
+            {words.changedMeanwhile} <q>{newer.title}</q>. {words.yourTextIsSafe}
           </p>
         )}
         {failure && !newer && (
           <p className="problem" role="alert">
-            {failure.message}
+            {explain(words, failure)}
           </p>
         )}
         <label>
-          Title
+          {words.cardTitle}
           <input
             required
             maxLength={120}
@@ -83,7 +84,7 @@ export function CardDialog({ card, canWrite, canDelete, onClose }: CardDialogPro
           />
         </label>
         <label>
-          Description
+          {words.cardDescription}
           <textarea
             rows={5}
             maxLength={2000}
@@ -93,7 +94,7 @@ export function CardDialog({ card, canWrite, canDelete, onClose }: CardDialogPro
         </label>
         <div className="actions">
           <button type="submit" className="button primary" disabled={busy}>
-            Save
+            {words.save}
           </button>
           {canDelete && (
             <button
@@ -102,7 +103,7 @@ export function CardDialog({ card, canWrite, canDelete, onClose }: CardDialogPro
               disabled={busy}
               onClick={() => (confirming ? remove.mutate() : setConfirming(true))}
             >
-              {confirming ? 'Delete for good' : 'Delete'}
+              {confirming ? words.deleteForGood : words.delete}
             </button>
           )}
         </div>

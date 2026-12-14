@@ -127,7 +127,11 @@
 }
 
 .ceiling {
-  padding: 0.45rem var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.35rem var(--gutter);
   border-block-end: 4px solid var(--ink);
   background: #7c2f3c;
   color: #fff;
@@ -601,9 +605,13 @@ code {
   }
 }
 
+[data-power='out'] .room :is(.lamp-cone, .lamp-shade, .lamp-bulb) {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Coming home: the lights go on from room to room. */
-  .room[data-lit='true'] :is(.lamp-cone, .lamp-shade, .lamp-bulb) {
+  :root:not([data-power='out']) .room[data-lit='true'] :is(.lamp-cone, .lamp-shade, .lamp-bulb) {
     animation: light 420ms steps(1) var(--wait, 0ms) backwards;
   }
 
@@ -679,9 +687,17 @@ code {
   .room {
     scroll-snap-align: start;
   }
+
+  .room h2 {
+    font-size: 2.2rem;
+  }
 }
 
 @media (max-width: 48rem) {
+  .ceiling {
+    flex-wrap: wrap;
+  }
+
   .key-ring > div {
     gap: 0;
   }

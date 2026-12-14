@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { polygon, rule } from './pen.js';
 
 interface CurtainProps {
@@ -8,6 +8,10 @@ interface CurtainProps {
   height: number;
   light: string;
   fold: string;
+  /** When the power returns, the windows light up in this order. */
+  turn: number;
+  /** What the window says when you ask who lives there. */
+  answer: string;
   children: ReactNode;
 }
 
@@ -15,7 +19,17 @@ interface CurtainProps {
  * Someone else's flat. The lamp behind the curtain throws a shadow on it, and a shadow is
  * all that a visitor ever gets to see.
  */
-export function Curtain({ x, y, width, height, light, fold, children }: CurtainProps) {
+export function Curtain({
+  x,
+  y,
+  width,
+  height,
+  light,
+  fold,
+  turn,
+  answer,
+  children,
+}: CurtainProps) {
   const half = width / 2;
   const hem = height - 12;
   const folds = Math.round(half / 21);
@@ -41,7 +55,11 @@ export function Curtain({ x, y, width, height, light, fold, children }: CurtainP
   );
 
   return (
-    <g className="neighbour" transform={`translate(${x} ${y})`}>
+    <g
+      className="neighbour"
+      transform={`translate(${x} ${y})`}
+      style={{ '--turn': turn } as CSSProperties}
+    >
       <rect width={width} height={height} fill="#1e1633" />
       <g className="cloth left">{cloth(0)}</g>
       <g className="cloth right">{cloth(half)}</g>
@@ -55,10 +73,11 @@ export function Curtain({ x, y, width, height, light, fold, children }: CurtainP
         {children}
       </g>
       <path className="ink" d={rule([half, 4], [half, hem], 0)} />
+      <rect className="unlit" width={width} height={height} />
       <path className="rod" d={rule([3, 5], [width - 3, 5], 0)} />
       <g className="answer" transform={`translate(${half} ${height / 2})`}>
         <path d="M-66-26H66V24H8L-6 44-8 24H-66Z" />
-        <text y="11">0 rows</text>
+        <text y="11">{answer}</text>
       </g>
     </g>
   );

@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Board, Card, MoveCardInput, Status } from '../src/shared/contract.js';
 import { placeCard, stepFrom } from '../src/web/board-state.js';
 import { BoardView } from '../src/web/components/BoardView.js';
+import { LanguageSwitch } from '../src/web/components/LanguageSwitch.js';
+import { firstLanguage, switchLanguage } from '../src/web/language.js';
 
 const card = (id: string, status: Status, position: number): Card => ({
   id,
@@ -163,5 +165,45 @@ describe('placing cards', () => {
 
   it('leaves the board alone when the card is gone', () => {
     expect(placeCard(cards, 'missing', { status: 'done', index: 0 })).toBe(cards);
+  });
+});
+
+describe('language', () => {
+  afterEach(async () => {
+    await switchLanguage('en');
+    localStorage.clear();
+  });
+
+  it('is English on a first visit, also in a Spanish browser', () => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('es-MX');
+    expect(firstLanguage()).toBe('en');
+  });
+
+  it('follows the address first and the last choice after that', () => {
+    localStorage.setItem('tenantboard.language', 'es');
+    expect(firstLanguage()).toBe('es');
+    history.replaceState(null, '', '/?lang=en');
+    expect(firstLanguage()).toBe('en');
+    history.replaceState(null, '', '/?lang=xx');
+    expect(firstLanguage()).toBe('es');
+    history.replaceState(null, '', '/');
+  });
+
+  it('translates the board, its announcements and its errors', async () => {
+    api.onWrite = async () => conflict(api.board.cards[0]!);
+    render(<LanguageSwitch />);
+    show();
+    await screen.findByRole('button', { name: 'Card a' });
+    await userEvent.click(screen.getByRole('button', { name: 'Español' }));
+
+    expect(document.documentElement.lang).toBe('es');
+    expect(location.search).toBe('?lang=es');
+    expect(localStorage.getItem('tenantboard.language')).toBe('es');
+    screen.getByRole('button', { name: 'Card a' }).focus();
+    await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}');
+    expect(screen.getByText('Card a: En curso, 1 de 2.')).toBeDefined();
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      '"Card a" volvió a su lugar. Alguien más cambió esta tarjeta antes.',
+    );
   });
 });

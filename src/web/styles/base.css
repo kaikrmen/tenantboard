@@ -244,3 +244,76 @@ textarea {
 .boot h1 {
   font-size: clamp(3.5rem, 12vw, 7rem);
 }
+
+/* The language plate: two names in glass tube, of which only one has current */
+
+.languages {
+  display: flex;
+  justify-self: start;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border-radius: 6px;
+  background: var(--ink);
+}
+
+.languages button {
+  min-block-size: 2.1rem;
+  padding: 0 0.8rem;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: #b3a9cf;
+  font-weight: 600;
+}
+
+.languages button:hover {
+  color: #fff;
+}
+
+.languages button[aria-pressed='true'] {
+  border-color: var(--neon);
+  color: #fff;
+  text-shadow:
+    0 0 2px var(--neon),
+    0 0 10px var(--neon);
+}
+
+/* A power cut covers the change of language. See switchLanguage. */
+
+body::after {
+  content: '';
+  position: fixed;
+  z-index: 12;
+  inset: 0;
+  background: #120b26;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 380ms;
+}
+
+[data-power='out'] body::after {
+  opacity: 0.62;
+  transition-duration: 90ms;
+}
+
+[data-power='out'] .tube-on,
+[data-power='out'] .languages button {
+  opacity: 0;
+}
+
+[data-power='returning'] .tube-on {
+  animation: flicker 900ms steps(1) backwards;
+}
+
+@keyframes flicker {
+  0%,
+  22%,
+  48% {
+    opacity: 0;
+  }
+  14%,
+  30%,
+  56% {
+    opacity: 1;
+  }
+}

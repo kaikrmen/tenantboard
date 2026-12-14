@@ -8,6 +8,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiError } from './api.js';
 import { App } from './App.js';
+import { describeDocument } from './language.js';
 
 /** The workspace expired or the session ended: go back to the entrance from anywhere. */
 function onError(error: Error): void {
@@ -27,6 +28,7 @@ const queryClient: QueryClient = new QueryClient({
   },
 });
 
+describeDocument();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

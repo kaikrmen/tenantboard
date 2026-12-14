@@ -2,7 +2,7 @@
 
 A project board where people and AI assistants work on the same data under the same rules.
 
-**Live demo:** LIVE_URL
+**Live demo:** https://tenantboard.vercel.app
 
 This is a personal portfolio project by Carmen Cecilia Leon. It is small on purpose, so that every part can be read in one sitting.
 

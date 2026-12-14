@@ -3,13 +3,71 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A multi-tenant project board for people and AI assistants." />
-    <meta name="theme-color" content="#dfe5e1" />
+    <title>tenantboard: a multi-tenant project board with row-level security and MCP</title>
+    <meta
+      name="description"
+      content="Open your own flat in a shared building: a project board where PostgreSQL row-level security keeps tenants apart, and people and AI assistants work under the same rules."
+    />
+    <link rel="canonical" href="https://tenantboard.vercel.app/" />
+    <meta name="theme-color" content="#27528a" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <title>tenantboard</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="tenantboard" />
+    <meta property="og:url" content="https://tenantboard.vercel.app/" />
+    <meta property="og:title" content="tenantboard: nobody can see through the walls" />
+    <meta
+      property="og:description"
+      content="A multi-tenant project board. PostgreSQL keeps the tenants apart, and people and AI assistants share one set of rules. Pick a key and try it."
+    />
+    <meta property="og:image" content="https://tenantboard.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A drawing of an apartment building at dusk. The neighbours are shadows behind curtains: an octopus, a tuba player and a giraffe."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="tenantboard: nobody can see through the walls" />
+    <meta
+      name="twitter:description"
+      content="A multi-tenant project board. PostgreSQL keeps the tenants apart, and people and AI assistants share one set of rules."
+    />
+    <meta name="twitter:image" content="https://tenantboard.vercel.app/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "tenantboard",
+        "description": "A multi-tenant project board with a REST API, a React interface and an MCP server over one service layer. PostgreSQL row-level security is the tenant boundary.",
+        "url": "https://tenantboard.vercel.app/",
+        "codeRepository": "https://github.com/kaikrmen/tenantboard",
+        "programmingLanguage": ["TypeScript", "SQL"],
+        "runtimePlatform": "Node.js",
+        "license": "https://opensource.org/license/mit",
+        "author": {
+          "@type": "Person",
+          "name": "Carmen Cecilia León",
+          "url": "https://github.com/kaikrmen",
+          "sameAs": ["https://www.linkedin.com/in/krmenkashi"]
+        }
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="boot">
+        <h1>tenantboard</h1>
+        <p>
+          A project board for people and AI assistants. Everyone lives in the same database, like
+          tenants in one building, and nobody can see through the walls.
+        </p>
+        <noscript><p>The board needs JavaScript to open.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="./main.tsx"></script>
   </body>
 </html>

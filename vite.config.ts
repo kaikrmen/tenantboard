@@ -12,5 +12,5 @@ export default defineConfig({
     // The content security policy has no data: sources, so nothing may be inlined.
     assetsInlineLimit: 0,
   },
-  server: { proxy: { '/api': api, '/mcp': api } },
+  server: { proxy: { '^/api/': api, '^/mcp$': api } },
 });

@@ -1,0 +1,69 @@
+{
+  "name": "tenantboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-tenant project board with a REST API, a React UI and an MCP server over one service layer",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/static": "11.0.0",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.5.0",
+    "@vercel/functions": "4.0.0",
+    "fastify": "5.12.9",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@eslint/js": "10.0.1",
+    "@fontsource-variable/archivo": "5.3.1",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@tanstack/react-query": "5.108.7",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server/main.ts --local",
+    "dev:web": "vite",
+    "demo": "npm run build:web && tsx src/server/main.ts --local",
+    "build": "npm run build:web && npm run build:server",
+    "build:web": "vite build",
+    "build:server": "tsc -p tsconfig.server.json",
+    "start": "node dist/server/main.js",
+    "db:migrate": "node dist/server/db/migrate-cli.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaikrmen/tenantboard.git"
+  },
+  "author": "Carmen Cecilia Leon"
+}

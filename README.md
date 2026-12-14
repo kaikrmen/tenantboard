@@ -6,7 +6,7 @@ A project board where people and AI assistants work on the same data under the s
 
 This is a personal portfolio project by Carmen Cecilia Leon. It is small on purpose, so that every part can be read in one sitting.
 
-![The board as an admin sees it](docs/board.png)
+![The entrance: an apartment building at dusk, with three keys to choose from](docs/entrance.png)
 
 ## The problem
 
@@ -16,6 +16,16 @@ tenantboard answers both:
 
 - PostgreSQL itself separates the tenants. A query without a tenant returns nothing.
 - The web UI, the REST API and the MCP server call one service layer, so permissions, version checks and the audit log are the same for everyone.
+
+## The interface
+
+Tenants share one building and cannot see through the walls. That is what row-level security does, so the interface is drawn as that building. Neighbours are shadows behind curtains. Ask a window what is inside and it answers "0 rows".
+
+You pick a key to your own flat: viewer, editor or admin. Inside, the four columns are four rooms. The lamp in a room is on when it has cards, and it also comes on when you hold a card over it, so you can see where the card will land.
+
+![The board: four rooms with their lamps on](docs/board.png)
+
+All drawings are SVG made for this project, in `src/web/art`. The neon sign is a set of strokes, not a font.
 
 ## Try it
 
@@ -60,7 +70,7 @@ flowchart LR
 | `src/server/services/` | All business rules. No HTTP in here. |
 | `src/server/http/` | REST routes, MCP tools, CSRF and headers |
 | `src/shared/contract.ts` | Zod schemas and types used by the API, the MCP tools and the UI |
-| `src/web/` | React UI |
+| `src/web/` | React UI. `art/` has the drawings, `use-card-drag.ts` and `use-card-motion.ts` the movement. |
 | `api/index.ts` | Entry point on Vercel. `src/server/main.ts` is the entry point everywhere else. |
 
 ## Design decisions
@@ -80,7 +90,9 @@ Smaller choices:
 | A version number on each card | Two people can edit at once. The second write gets a 409 with the current card and nobody loses text silently. | Clients must send the version they read. |
 | Moves are optimistic, edits are not | A dragged card has to land at once. An edit dialog can wait for the answer, which makes a conflict easy to explain. | Two patterns instead of one. |
 | Reordering renumbers the column | It is one statement for at most 100 cards and never runs out of space between two positions. | Does not suit columns with thousands of cards. |
-| Native drag and drop, dialogs and popovers | The browser supplies focus handling and Escape. No UI library to ship. | HTML drag and drop does not work on touch screens, so every card has a Move button. |
+| Own drag code on pointer events, about 130 lines | The card has to lift, follow, land in its slot and go back on a conflict. The built-in HTML drag shows a fixed picture instead. | Touch is left to scrolling, so every card also has a Move button. |
+| Movement plays after the layout changed | The new order is rendered first, then each card slides from its old place. Moves by keyboard, mouse or another person all look the same, and nothing waits for an animation. | Positions are measured after each render of the board. |
+| Native dialogs and popovers | The browser supplies focus handling and Escape. No UI library to ship. | Older browsers are not supported. |
 
 ## Security
 
@@ -211,4 +223,4 @@ The `Dockerfile` runs the same app on any container host. It needs the same two 
 
 ## License
 
-[MIT](LICENSE). The Archivo typeface is under the SIL Open Font License.
+[MIT](LICENSE). The typefaces Londrina Solid and Atkinson Hyperlegible Next are under the SIL Open Font License.
